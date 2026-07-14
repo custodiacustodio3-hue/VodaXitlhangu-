@@ -1,0 +1,480 @@
+'use client'
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+
+export type Lang = 'pt' | 'en' | 'ts'
+
+export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
+  { code: 'pt', label: 'Português', flag: 'MZ' },
+  { code: 'en', label: 'English', flag: 'EN' },
+  { code: 'ts', label: 'Xichangana', flag: 'XI' },
+]
+
+type Dict = Record<string, string>
+
+const pt: Dict = {
+  'app.name': 'VodaXitlhangu',
+  'app.tagline': 'Aprende, protege e utiliza pagamentos digitais com confiança.',
+  'app.slogan': 'O teu escudo inteligente para pagamentos digitais seguros.',
+
+  'nav.home': 'Início',
+  'nav.scanner': 'Proteção',
+  'nav.game': 'Jogar',
+  'nav.community': 'Comunidade',
+  'nav.assistant': 'Assistente',
+
+  'home.greeting': 'Olá, Amâncio',
+  'home.welcome': 'Bem-vindo ao teu escudo digital',
+  'home.cta.protect': 'Proteger-me contra fraudes',
+  'home.cta.learn': 'Aprender Educação Financeira',
+  'home.cta.pay': 'Pagamentos Digitais Seguros',
+  'home.cta.play': 'Jogar e Aprender',
+  'home.quickactions': 'Ações rápidas',
+  'home.explore': 'Explorar',
+
+  'dash.protection': 'Estado de proteção',
+  'dash.protection.active': 'Proteção Ativa',
+  'dash.protection.numberSafe': 'Número seguro',
+  'dash.protection.noThreats': 'Sem ameaças recentes',
+  'dash.protection.accountSafe': 'Conta protegida',
+  'dash.knowledge': 'Conhecimento Financeiro',
+  'dash.knowledge.based': 'Evolução baseada nos cursos concluídos',
+  'dash.missions': 'Missões de hoje',
+  'dash.mission.phishing': 'Assistir vídeo sobre phishing',
+  'dash.mission.budget': 'Completar desafio de orçamento',
+  'dash.mission.fake': 'Identificar mensagem falsa',
+  'dash.points': 'Pontos',
+  'dash.level': 'Nível',
+  'dash.badges': 'Medalhas',
+
+  'scanner.title': 'VodaXitlhangu AI Shield',
+  'scanner.subtitle': 'Proteção Inteligente contra fraudes',
+  'scanner.placeholder': 'Cole aqui a mensagem, SMS ou link suspeito...',
+  'scanner.analyze': 'Analisar com IA',
+  'scanner.analyzing': 'A analisar...',
+  'scanner.result.safe': 'Seguro',
+  'scanner.result.warning': 'Atenção',
+  'scanner.result.danger': 'Possível fraude',
+  'scanner.risk': 'Nível de risco',
+  'scanner.reasons': 'Motivos da deteção',
+  'scanner.recommendation': 'Recomendação de segurança',
+  'scanner.examples': 'Experimentar exemplos',
+  'scanner.empty': 'Escreve ou cola uma mensagem para a IA analisar.',
+  'scanner.error': 'Não foi possível analisar agora. Tenta novamente.',
+  'scanner.reportCommunity': 'Denunciar à comunidade',
+
+  'academia.title': 'Academia Financeira',
+  'academia.subtitle': 'Vídeos curtos com exemplos do dia a dia moçambicano',
+  'academia.cat.security': 'Segurança Digital',
+  'academia.cat.payments': 'Pagamentos Digitais',
+  'academia.cat.management': 'Gestão Financeira',
+  'academia.watch': 'Assistir',
+  'academia.watched': 'Concluído',
+  'academia.markWatched': 'Marcar como concluído',
+  'academia.min': 'min',
+
+  'game.title': 'Desafio Minha Carteira',
+  'game.subtitle': 'Toma decisões e aprende a gerir o teu dinheiro',
+  'game.scenario': 'Cenário',
+  'game.choose': 'O que vais fazer?',
+  'game.result.bad': 'Má decisão',
+  'game.result.mid': 'Decisão razoável',
+  'game.result.good': 'Boa decisão',
+  'game.why': 'Porquê?',
+  'game.next': 'Próximo cenário',
+  'game.restart': 'Recomeçar',
+  'game.complete': 'Desafio concluído!',
+  'game.score': 'Pontuação',
+  'game.earned': 'Ganhaste',
+  'game.points': 'pontos',
+  'game.of': 'de',
+
+  'community.title': 'Comunidade VodaXitlhangu',
+  'community.subtitle': 'Rede de Proteção — ajuda a proteger outros utilizadores',
+  'community.search': 'Pesquisar número ou contacto...',
+  'community.report': 'Denunciar número',
+  'community.reportedBy': 'Denunciado por',
+  'community.users': 'utilizadores',
+  'community.risk.high': 'Alto risco',
+  'community.risk.medium': 'Risco médio',
+  'community.risk.low': 'Baixo risco',
+  'community.numberPlaceholder': 'Número (ex: 84 123 4567)',
+  'community.reasonPlaceholder': 'Motivo da denúncia...',
+  'community.submit': 'Enviar denúncia',
+  'community.recent': 'Alertas da comunidade',
+  'community.noResults': 'Nenhum contacto encontrado.',
+  'community.thanks': 'Obrigado por proteger a comunidade!',
+
+  'assistant.title': 'VodaXitlhangu Assistente',
+  'assistant.subtitle': 'Tira dúvidas sobre finanças e segurança digital',
+  'assistant.placeholder': 'Escreve a tua pergunta...',
+  'assistant.send': 'Enviar',
+  'assistant.intro':
+    'Olá! Sou o teu assistente financeiro. Posso explicar conceitos, ajudar-te a poupar e ensinar-te a evitar fraudes. Como posso ajudar?',
+  'assistant.suggest1': 'Como posso começar a poupar?',
+  'assistant.suggest2': 'Recebi uma mensagem a pedir o meu PIN. O que faço?',
+  'assistant.suggest3': 'Como faço um pagamento digital seguro?',
+
+  'payments.title': 'Pagamentos Digitais Seguros',
+  'payments.subtitle': 'Por que confiar nos pagamentos digitais?',
+  'payments.fast': 'Mais rápido',
+  'payments.fast.desc': 'Enviar dinheiro em segundos.',
+  'payments.safe': 'Mais seguro',
+  'payments.safe.desc': 'Proteção através de autenticação e PIN.',
+  'payments.convenient': 'Mais conveniente',
+  'payments.convenient.desc': 'Pagar serviços sem transportar dinheiro físico.',
+  'payments.inclusive': 'Mais inclusão',
+  'payments.inclusive.desc': 'Acesso financeiro mesmo longe dos bancos.',
+  'payments.simulator': 'Como fazer um pagamento seguro?',
+  'payments.step1': 'Confirmar destinatário',
+  'payments.step2': 'Confirmar valor',
+  'payments.step3': 'Nunca partilhar o PIN',
+  'payments.step4': 'Guardar comprovativo',
+  'payments.start': 'Iniciar simulação',
+  'payments.done': 'Pagamento simulado com sucesso!',
+
+  'settings.title': 'Definições',
+  'settings.appearance': 'Aparência',
+  'settings.light': 'Modo Claro',
+  'settings.dark': 'Modo Escuro',
+  'settings.language': 'Idioma',
+  'settings.privacy': 'A tua privacidade é prioridade',
+  'settings.privacy.desc':
+    'Mensagens privadas não são armazenadas. Apenas informações necessárias são utilizadas para melhorar a deteção de fraudes e personalizar conteúdos. Tu controlas as permissões.',
+  'settings.privacy.p1': 'Personalizar conteúdos',
+  'settings.privacy.p2': 'Melhorar deteção de fraudes',
+  'settings.privacy.p3': 'Criar alertas mais inteligentes',
+  'settings.verified': 'Verificado',
+  'settings.preferences': 'Preferências',
+  'settings.darkMode': 'Modo escuro',
+  'settings.notifications': 'Notificações e alertas',
+  'settings.about': 'Sobre',
+  'settings.version': 'Versão',
+  'settings.disclaimer':
+    'VodaXitlhangu é um protótipo educativo. As tuas mensagens privadas não são armazenadas; a IA é usada apenas para detetar fraudes e ensinar segurança digital.',
+
+  'common.back': 'Voltar',
+  'common.viewAll': 'Ver tudo',
+}
+
+const en: Dict = {
+  'app.tagline': 'Learn, protect and use digital payments with confidence.',
+  'app.slogan': 'Your smart shield for secure digital payments.',
+
+  'nav.home': 'Home',
+  'nav.scanner': 'Protection',
+  'nav.game': 'Play',
+  'nav.community': 'Community',
+  'nav.assistant': 'Assistant',
+
+  'home.greeting': 'Hello, Amâncio',
+  'home.welcome': 'Welcome to your digital shield',
+  'home.cta.protect': 'Protect me from fraud',
+  'home.cta.learn': 'Learn Financial Education',
+  'home.cta.pay': 'Secure Digital Payments',
+  'home.cta.play': 'Play and Learn',
+  'home.quickactions': 'Quick actions',
+  'home.explore': 'Explore',
+
+  'dash.protection': 'Protection status',
+  'dash.protection.active': 'Protection Active',
+  'dash.protection.numberSafe': 'Number safe',
+  'dash.protection.noThreats': 'No recent threats',
+  'dash.protection.accountSafe': 'Account protected',
+  'dash.knowledge': 'Financial Knowledge',
+  'dash.knowledge.based': 'Progress based on completed courses',
+  'dash.missions': "Today's missions",
+  'dash.mission.phishing': 'Watch the phishing video',
+  'dash.mission.budget': 'Complete the budget challenge',
+  'dash.mission.fake': 'Spot a fake message',
+  'dash.points': 'Points',
+  'dash.level': 'Level',
+  'dash.badges': 'Badges',
+
+  'scanner.title': 'VodaXitlhangu AI Shield',
+  'scanner.subtitle': 'Smart protection against fraud',
+  'scanner.placeholder': 'Paste the suspicious message, SMS or link here...',
+  'scanner.analyze': 'Analyze with AI',
+  'scanner.analyzing': 'Analyzing...',
+  'scanner.result.safe': 'Safe',
+  'scanner.result.warning': 'Caution',
+  'scanner.result.danger': 'Possible fraud',
+  'scanner.risk': 'Risk level',
+  'scanner.reasons': 'Detection reasons',
+  'scanner.recommendation': 'Security recommendation',
+  'scanner.examples': 'Try examples',
+  'scanner.empty': 'Write or paste a message for the AI to analyze.',
+  'scanner.error': 'Could not analyze right now. Please try again.',
+  'scanner.reportCommunity': 'Report to community',
+
+  'academia.title': 'Financial Academy',
+  'academia.subtitle': 'Short videos with everyday Mozambican examples',
+  'academia.cat.security': 'Digital Security',
+  'academia.cat.payments': 'Digital Payments',
+  'academia.cat.management': 'Financial Management',
+  'academia.watch': 'Watch',
+  'academia.watched': 'Completed',
+  'academia.markWatched': 'Mark as completed',
+  'academia.min': 'min',
+
+  'game.title': 'My Wallet Challenge',
+  'game.subtitle': 'Make decisions and learn to manage your money',
+  'game.scenario': 'Scenario',
+  'game.choose': 'What will you do?',
+  'game.result.bad': 'Bad decision',
+  'game.result.mid': 'Fair decision',
+  'game.result.good': 'Good decision',
+  'game.why': 'Why?',
+  'game.next': 'Next scenario',
+  'game.restart': 'Restart',
+  'game.complete': 'Challenge complete!',
+  'game.score': 'Score',
+  'game.earned': 'You earned',
+  'game.points': 'points',
+  'game.of': 'of',
+
+  'community.title': 'VodaXitlhangu Community',
+  'community.subtitle': 'Protection Network — help protect other users',
+  'community.search': 'Search number or contact...',
+  'community.report': 'Report number',
+  'community.reportedBy': 'Reported by',
+  'community.users': 'users',
+  'community.risk.high': 'High risk',
+  'community.risk.medium': 'Medium risk',
+  'community.risk.low': 'Low risk',
+  'community.numberPlaceholder': 'Number (e.g. 84 123 4567)',
+  'community.reasonPlaceholder': 'Reason for report...',
+  'community.submit': 'Submit report',
+  'community.recent': 'Community alerts',
+  'community.noResults': 'No contact found.',
+  'community.thanks': 'Thanks for protecting the community!',
+
+  'assistant.title': 'VodaXitlhangu Assistant',
+  'assistant.subtitle': 'Ask about finances and digital security',
+  'assistant.placeholder': 'Type your question...',
+  'assistant.send': 'Send',
+  'assistant.intro':
+    "Hello! I'm your financial assistant. I can explain concepts, help you save and teach you to avoid fraud. How can I help?",
+  'assistant.suggest1': 'How can I start saving?',
+  'assistant.suggest2': 'I got a message asking for my PIN. What do I do?',
+  'assistant.suggest3': 'How do I make a secure digital payment?',
+
+  'payments.title': 'Secure Digital Payments',
+  'payments.subtitle': 'Why trust digital payments?',
+  'payments.fast': 'Faster',
+  'payments.fast.desc': 'Send money in seconds.',
+  'payments.safe': 'Safer',
+  'payments.safe.desc': 'Protection through authentication and PIN.',
+  'payments.convenient': 'More convenient',
+  'payments.convenient.desc': 'Pay for services without carrying cash.',
+  'payments.inclusive': 'More inclusion',
+  'payments.inclusive.desc': 'Financial access even far from banks.',
+  'payments.simulator': 'How to make a secure payment?',
+  'payments.step1': 'Confirm recipient',
+  'payments.step2': 'Confirm amount',
+  'payments.step3': 'Never share your PIN',
+  'payments.step4': 'Save the receipt',
+  'payments.start': 'Start simulation',
+  'payments.done': 'Payment simulated successfully!',
+
+  'settings.title': 'Settings',
+  'settings.appearance': 'Appearance',
+  'settings.light': 'Light Mode',
+  'settings.dark': 'Dark Mode',
+  'settings.language': 'Language',
+  'settings.privacy': 'Your privacy is a priority',
+  'settings.privacy.desc':
+    'Private messages are not stored. Only necessary information is used to improve fraud detection and personalize content. You control the permissions.',
+  'settings.privacy.p1': 'Personalize content',
+  'settings.privacy.p2': 'Improve fraud detection',
+  'settings.privacy.p3': 'Create smarter alerts',
+  'settings.verified': 'Verified',
+  'settings.preferences': 'Preferences',
+  'settings.darkMode': 'Dark mode',
+  'settings.notifications': 'Notifications and alerts',
+  'settings.about': 'About',
+  'settings.version': 'Version',
+  'settings.disclaimer':
+    'VodaXitlhangu is an educational prototype. Your private messages are not stored; AI is used only to detect fraud and teach digital security.',
+
+  'common.back': 'Back',
+  'common.viewAll': 'View all',
+}
+
+const ts: Dict = {
+  'app.tagline': 'Dyondza, sirhelela naswona tirhisa tipagamento ta dijitali hi ku tshemba.',
+  'app.slogan': 'Xitlhangu xa wena xo tlhariha xa tipagamento ta dijitali leti sirhelelekeke.',
+
+  'nav.home': 'Ekaya',
+  'nav.scanner': 'Nsirhelelo',
+  'nav.game': 'Tlanga',
+  'nav.community': 'Vaaki',
+  'nav.assistant': 'Mupfuni',
+
+  'home.greeting': 'Avuxeni, Amâncio',
+  'home.welcome': 'U amukeriwile eka xitlhangu xa wena xa dijitali',
+  'home.cta.protect': 'Ndzi sirhelele eka vukanganyisi',
+  'home.cta.learn': 'Dyondza Timali',
+  'home.cta.pay': 'Tipagamento ta Dijitali leti Sirhelelekeke',
+  'home.cta.play': 'Tlanga u tlhela u dyondza',
+  'home.quickactions': 'Swiendlo swo hatlisa',
+  'home.explore': 'Kambisisa',
+
+  'dash.protection': 'Xiyimo xa nsirhelelo',
+  'dash.protection.active': 'Nsirhelelo wa Tirha',
+  'dash.protection.numberSafe': 'Nomboro yi sirhelelekile',
+  'dash.protection.noThreats': 'A ku na swiphiqo swa sweswinyana',
+  'dash.protection.accountSafe': 'Akhawunti yi sirhelelekile',
+  'dash.knowledge': 'Vutivi bya Timali',
+  'dash.knowledge.based': 'Nhluvuko hi ku ya hi tidyondzo leti heteriweke',
+  'dash.missions': 'Mintirho ya namuntlha',
+  'dash.mission.phishing': 'Languta vhidiyo ya phishing',
+  'dash.mission.budget': 'Hetisisa ntlhontlho wa bajete',
+  'dash.mission.fake': 'Kuma rungula ra mavunwa',
+  'dash.points': 'Tiphoyinti',
+  'dash.level': 'Xiyimo',
+  'dash.badges': 'Timedali',
+
+  'scanner.title': 'VodaXitlhangu AI Shield',
+  'scanner.subtitle': 'Nsirhelelo wo tlhariha eka vukanganyisi',
+  'scanner.placeholder': 'Namarhela rungula, SMS kumbe link yo kanakana laha...',
+  'scanner.analyze': 'Kambisisa hi AI',
+  'scanner.analyzing': 'Ku kambisisa...',
+  'scanner.result.safe': 'Swi sirhelelekile',
+  'scanner.result.warning': 'Tlhela u xiya',
+  'scanner.result.danger': 'Vukanganyisi lebyi nga kona',
+  'scanner.risk': 'Xiyimo xa khombo',
+  'scanner.reasons': 'Swivangelo swa ku kuma',
+  'scanner.recommendation': 'Xibumabumelo xa nsirhelelo',
+  'scanner.examples': 'Ringeta swikombiso',
+  'scanner.empty': 'Tsala kumbe u namarhela rungula leswaku AI yi ri kambisisa.',
+  'scanner.error': 'A swi koteki ku kambisisa sweswi. Ringeta nakambe.',
+  'scanner.reportCommunity': 'Vika eka vaaki',
+
+  'academia.title': 'Xikolo xa Timali',
+  'academia.subtitle': 'Tivhidiyo to koma ni swikombiso swa siku na siku',
+  'academia.cat.security': 'Nsirhelelo wa Dijitali',
+  'academia.cat.payments': 'Tipagamento ta Dijitali',
+  'academia.cat.management': 'Vulawuri bya Timali',
+  'academia.watch': 'Languta',
+  'academia.watched': 'Swi heterile',
+  'academia.markWatched': 'Veka tanihi leswi heteriweke',
+  'academia.min': 'min',
+
+  'game.title': 'Ntlhontlho wa Xikhwama xa Mina',
+  'game.subtitle': 'Endla swiboho u dyondza ku lawula mali ya wena',
+  'game.scenario': 'Xiyimo',
+  'game.choose': 'U ta endla yini?',
+  'game.result.bad': 'Xiboho xo biha',
+  'game.result.mid': 'Xiboho lexi averisaka',
+  'game.result.good': 'Xiboho lexinene',
+  'game.why': 'Hikwalaho ka yini?',
+  'game.next': 'Xiyimo lexi landzelaka',
+  'game.restart': 'Sungula nakambe',
+  'game.complete': 'Ntlhontlho wu heterile!',
+  'game.score': 'Tiphoyinti',
+  'game.earned': 'U kumile',
+  'game.points': 'tiphoyinti',
+  'game.of': 'ya',
+
+  'community.title': 'Vaaki va VodaXitlhangu',
+  'community.subtitle': 'Rhavi ra Nsirhelelo — pfuna ku sirhelela van\u2019wana',
+  'community.search': 'Lava nomboro kumbe munhu...',
+  'community.report': 'Vika nomboro',
+  'community.reportedBy': 'Yi vikiwile hi',
+  'community.users': 'vatirhisi',
+  'community.risk.high': 'Khombo lerikulu',
+  'community.risk.medium': 'Khombo lexikarhi',
+  'community.risk.low': 'Khombo leritsongo',
+  'community.numberPlaceholder': 'Nomboro (xik: 84 123 4567)',
+  'community.reasonPlaceholder': 'Xivangelo xa ku vika...',
+  'community.submit': 'Rhumela xiviko',
+  'community.recent': 'Switiviso swa vaaki',
+  'community.noResults': 'A ku kumeki munhu.',
+  'community.thanks': ' Inkomu hi ku sirhelela vaaki!',
+
+  'assistant.title': 'Mupfuni wa VodaXitlhangu',
+  'assistant.subtitle': 'Vutisa hi timali ni nsirhelelo wa dijitali',
+  'assistant.placeholder': 'Tsala xivutiso xa wena...',
+  'assistant.send': 'Rhumela',
+  'assistant.intro':
+    'Avuxeni! Ndzi mupfuni wa wena wa timali. Ndzi nga hlamusela, ndzi ku pfuna ku hlayisa mali ni ku papalata vukanganyisi. Ndzi nga ku pfuna njhani?',
+  'assistant.suggest1': 'Ndzi nga sungula ku hlayisa mali njhani?',
+  'assistant.suggest2': 'Ndzi kumile rungula ri lava PIN ya mina. Ndzi endla yini?',
+  'assistant.suggest3': 'Ndzi endla pagamento ya dijitali leyi sirhelelekeke njhani?',
+
+  'payments.title': 'Tipagamento ta Dijitali leti Sirhelelekeke',
+  'payments.subtitle': 'Ha yini u fanele u tshemba tipagamento ta dijitali?',
+  'payments.fast': 'Swo hatlisa',
+  'payments.fast.desc': 'Rhumela mali hi masekondi.',
+  'payments.safe': 'Swo sirheleleka',
+  'payments.safe.desc': 'Nsirhelelo hi ku tiyisisa ni PIN.',
+  'payments.convenient': 'Swo olova',
+  'payments.convenient.desc': 'Hakela vukorhokeri u nga rhwali mali ya xikwembu.',
+  'payments.inclusive': 'Ku katsa hinkwavo',
+  'payments.inclusive.desc': 'Ku fikelela timali hambi u ri ekule ni tibanki.',
+  'payments.simulator': 'U endla njhani pagamento leyi sirhelelekeke?',
+  'payments.step1': 'Tiyisisa loyi u n\u2019wi rhumelaka',
+  'payments.step2': 'Tiyisisa ntsengo',
+  'payments.step3': 'U nga tshuki u avelana PIN',
+  'payments.step4': 'Hlayisa xikombiso',
+  'payments.start': 'Sungula ku ringeta',
+  'payments.done': 'Pagamento yi ringetiwile hi ku humelela!',
+
+  'settings.title': 'Switlhariheto',
+  'settings.appearance': 'Xivumbeko',
+  'settings.light': 'Xiyimo xo Vonakala',
+  'settings.dark': 'Xiyimo xa Munyama',
+  'settings.language': 'Ririmi',
+  'settings.privacy': 'Vuxifundza bya wena i xa nkoka',
+  'settings.privacy.desc':
+    'Marungula ya vuxifundza a ma hlayisiwi. Ku tirhisiwa ntsena vutivi lebyi lavekaka ku antswisa ku kumeka ka vukanganyisi. U lawula timfanelo.',
+  'settings.privacy.p1': 'Hlela vukheta bya wena',
+  'settings.privacy.p2': 'Antswisa ku kumeka ka vukanganyisi',
+  'settings.privacy.p3': 'Endla switiviso swo tlhariha',
+  'settings.verified': 'Swi tiyisisiwile',
+  'settings.preferences': 'Leswi u swi rhandzaka',
+  'settings.darkMode': 'Xiyimo xa munyama',
+  'settings.notifications': 'Switiviso ni switiviso',
+  'settings.about': 'Hi ta',
+  'settings.version': 'Vhezheni',
+  'settings.disclaimer':
+    'VodaXitlhangu i xikombiso xo dyondzisa. Marungula ya wena ya vuxifundza a ma hlayisiwi; AI yi tirhisiwa ntsena ku kuma vukanganyisi ni ku dyondzisa nsirhelelo wa dijitali.',
+
+  'common.back': 'Tlhelela',
+  'common.viewAll': 'Vona hinkwaswo',
+}
+
+const DICTS: Record<Lang, Dict> = { pt, en, ts }
+
+type LanguageContextValue = {
+  lang: Lang
+  setLang: (l: Lang) => void
+  t: (key: string) => string
+}
+
+const LanguageContext = createContext<LanguageContextValue | null>(null)
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>('pt')
+
+  useEffect(() => {
+    const stored = typeof window !== 'undefined' ? (localStorage.getItem('vx-lang') as Lang | null) : null
+    if (stored && DICTS[stored]) setLangState(stored)
+  }, [])
+
+  const setLang = (l: Lang) => {
+    setLangState(l)
+    if (typeof window !== 'undefined') localStorage.setItem('vx-lang', l)
+  }
+
+  const t = (key: string) => DICTS[lang][key] ?? pt[key] ?? key
+
+  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>
+}
+
+export function useI18n() {
+  const ctx = useContext(LanguageContext)
+  if (!ctx) throw new Error('useI18n must be used within LanguageProvider')
+  return ctx
+}
